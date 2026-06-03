@@ -87,9 +87,10 @@ function RowToggle({ emoji, bg, label, checked, onToggle }) {
 export default function TabAjustes({ mayorId: mayorIdProp, onNavigate }) {
   const navigate          = useNavigate()
   const { user, signOut } = useAuth()
-  const [copied,          setCopied]       = useState(false)
-  const [mayorNombre,     setMayorNombre]  = useState('')
-  const [mayorVoz,        setMayorVoz]     = useState('')
+  const [copied,          setCopied]        = useState(false)
+  const [inviteUrl,       setInviteUrl]     = useState(null)
+  const [mayorNombre,     setMayorNombre]   = useState('')
+  const [mayorVoz,        setMayorVoz]      = useState('')
   const [personasCount,   setPersonasCount] = useState(0)
 
   const [notifResumen,   toggleResumen]   = usePersistedToggle('notif_resumen')
@@ -130,15 +131,20 @@ export default function TabAjustes({ mayorId: mayorIdProp, onNavigate }) {
   const handleCopyInvite = async () => {
     if (!mayorId) return
     const url = `${window.location.origin}/setup?id=${mayorId}`
-    await navigator.clipboard.writeText(url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2500)
+    setInviteUrl(url)
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // clipboard blocked — el usuario ve el enlace en el modal y lo copia manualmente
+    }
   }
 
   const sectionIA = mayorNombre ? `${mayorNombre} · IA Compañera` : 'IA Compañera'
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col min-h-full relative">
 
       {/* Header */}
       <header className="bg-navyDark px-6 pt-10 pb-6 text-white shrink-0 relative">
@@ -213,6 +219,47 @@ export default function TabAjustes({ mayorId: mayorIdProp, onNavigate }) {
         </button>
 
       </div>
+
+      {/* ── Modal enlace de invitación ── */}
+      {inviteUrl && (
+        <div className="absolute inset-0 bg-black/50 flex items-end z-50 pb-0">
+          <div className="w-full bg-white rounded-t-3xl p-6 pb-10">
+            <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
+            <p className="text-[11px] font-bold tracking-[0.18em] text-inkSoft uppercase mb-1">
+              Enlace de configuración
+            </p>
+            <h3 className="font-serif text-xl text-navy font-semibold mb-2">
+              Comparte con el mayor
+            </h3>
+            <p className="text-xs text-inkSoft mb-4 leading-snug">
+              Abre este enlace en el dispositivo del mayor (móvil o tablet) para que María pueda acompañarle.
+            </p>
+            {/* URL visible */}
+            <div className="bg-cream rounded-xl px-4 py-3 mb-4 break-all">
+              <p className="text-xs text-ink font-mono leading-relaxed">{inviteUrl}</p>
+            </div>
+            {/* Botón copiar */}
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(inviteUrl)
+                  setCopied(true)
+                  setTimeout(() => { setCopied(false) }, 2500)
+                } catch {}
+              }}
+              className="w-full py-3.5 rounded-2xl bg-navy text-cream text-sm font-bold mb-3 active:opacity-75 transition flex items-center justify-center gap-2"
+            >
+              {copied ? '✓ ¡Enlace copiado!' : '📋 Copiar enlace'}
+            </button>
+            <button
+              onClick={() => { setInviteUrl(null); setCopied(false) }}
+              className="w-full py-3 rounded-2xl border border-gray-200 text-sm font-semibold text-inkSoft active:opacity-70 transition"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
