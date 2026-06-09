@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Pencil } from 'lucide-react'
 import { leerCirculo, leerDatosMayor, agregarPersonaCirculo } from '../../lib/supabaseClient'
+import EditPersonSheet from './EditPersonSheet'
 
 const AVATAR_COLORS = [
   'bg-teal-700', 'bg-amber-600', 'bg-rose-600',
@@ -8,9 +9,9 @@ const AVATAR_COLORS = [
 ]
 
 const MOCK_PERSONAS = [
-  { id: 'p1', nombre: 'Lucía García',  rol: 'Cuidadora principal', es_cuidador: true,  email: 'lucia@example.com' },
-  { id: 'p2', nombre: 'Andrés García', rol: 'Hijo',                es_cuidador: false, email: 'andres@example.com' },
-  { id: 'p3', nombre: 'Rosa Moreno',   rol: 'Amiga de toda la vida', es_cuidador: false, email: '' },
+  { id: 'p1', nombre: 'Lucía García',  rol: 'Cuidadora principal',   es_cuidador: true,  email: 'lucia@example.com', avatar_url: null },
+  { id: 'p2', nombre: 'Andrés García', rol: 'Hijo',                  es_cuidador: false, email: 'andres@example.com', avatar_url: null },
+  { id: 'p3', nombre: 'Rosa Moreno',   rol: 'Amiga de toda la vida', es_cuidador: false, email: '', avatar_url: null },
 ]
 
 function avatarColor(nombre) {
@@ -31,35 +32,53 @@ function esAmigo(rol = '') {
 }
 
 function estadoBadge(persona) {
-  if (persona.es_cuidador) return { label: 'Admin',     cls: 'bg-teal-100 text-teal-700' }
+  if (persona.es_cuidador) return { label: 'Admin',      cls: 'bg-teal-100 text-teal-700' }
   if (persona.email)       return { label: 'Completado', cls: 'bg-teal-50 text-teal-600' }
   return                          { label: 'Pendiente',  cls: 'bg-gray-100 text-gray-500' }
 }
 
-function PersonaCard({ persona }) {
+function PersonaCard({ persona, onEdit }) {
   const badge = estadoBadge(persona)
   const color = avatarColor(persona.nombre)
   const inits = initials(persona.nombre)
 
   return (
     <div className="bg-white rounded-2xl px-4 py-3.5 flex items-center gap-3">
-      <div className={`w-11 h-11 rounded-full ${color} flex items-center justify-center shrink-0`}>
-        <span className="text-white text-sm font-bold">{inits}</span>
+      {/* Avatar: foto o iniciales */}
+      <div className="w-11 h-11 rounded-full overflow-hidden shrink-0">
+        {persona.avatar_url
+          ? <img src={persona.avatar_url} alt={persona.nombre} className="w-full h-full object-cover" />
+          : (
+            <div className={`w-full h-full ${color} flex items-center justify-center`}>
+              <span className="text-white text-sm font-bold">{inits}</span>
+            </div>
+          )
+        }
       </div>
+
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-ink text-sm leading-tight">{persona.nombre}</p>
         <p className="text-xs text-inkSoft">
           {persona.rol || '—'}{persona.es_cuidador ? ' · Tú' : ''}
         </p>
       </div>
+
       <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${badge.cls}`}>
         {badge.label}
       </span>
+
+      <button
+        onClick={() => onEdit(persona)}
+        className="p-1.5 text-inkSoft active:opacity-70 shrink-0"
+        aria-label={`Editar a ${persona.nombre}`}
+      >
+        <Pencil size={14} />
+      </button>
     </div>
   )
 }
 
-function Seccion({ titulo, personas }) {
+function Seccion({ titulo, personas, onEdit }) {
   if (!personas.length) return null
   return (
     <div className="mb-4">
@@ -67,7 +86,7 @@ function Seccion({ titulo, personas }) {
         {titulo}
       </p>
       <div className="space-y-2">
-        {personas.map((p) => <PersonaCard key={p.id} persona={p} />)}
+        {personas.map((p) => <PersonaCard key={p.id} persona={p} onEdit={onEdit} />)}
       </div>
     </div>
   )
@@ -77,6 +96,7 @@ export default function TabPersonas({ mayorId, onAddPerson, newPerson }) {
   const [personas,    setPersonas]    = useState([])
   const [mayorNombre, setMayorNombre] = useState('')
   const [loading,     setLoading]     = useState(true)
+  const [editPersona, setEditPersona] = useState(null)
 
   useEffect(() => {
     async function load() {
@@ -100,6 +120,7 @@ export default function TabPersonas({ mayorId, onAddPerson, newPerson }) {
     load()
   }, [mayorId])
 
+  // Nueva persona añadida desde AddPersonSheet
   useEffect(() => {
     if (!newPerson || !mayorId) return
     agregarPersonaCirculo(mayorId, newPerson)
@@ -116,7 +137,7 @@ export default function TabPersonas({ mayorId, onAddPerson, newPerson }) {
   const amigos  = personas.filter((p) =>  esAmigo(p.rol))
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="relative flex flex-col min-h-full">
       <header className="bg-navyDark px-6 pt-10 pb-6 text-white shrink-0 relative">
         <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase mb-1">
           Red de apoyo
@@ -153,8 +174,8 @@ export default function TabPersonas({ mayorId, onAddPerson, newPerson }) {
 
         {!loading && personas.length > 0 && (
           <>
-            <Seccion titulo="Familia" personas={familia} />
-            <Seccion titulo="Amigos"  personas={amigos} />
+            <Seccion titulo="Familia" personas={familia} onEdit={setEditPersona} />
+            <Seccion titulo="Amigos"  personas={amigos}  onEdit={setEditPersona} />
 
             <button
               onClick={onAddPerson}
@@ -165,6 +186,21 @@ export default function TabPersonas({ mayorId, onAddPerson, newPerson }) {
           </>
         )}
       </div>
+
+      {/* Sheet de edición */}
+      <EditPersonSheet
+        persona={editPersona}
+        mayorId={mayorId}
+        onClose={() => setEditPersona(null)}
+        onSave={(updated) => {
+          setPersonas((prev) => prev.map((p) => p.id === updated.id ? updated : p))
+          setEditPersona(null)
+        }}
+        onDelete={(id) => {
+          setPersonas((prev) => prev.filter((p) => p.id !== id))
+          setEditPersona(null)
+        }}
+      />
     </div>
   )
 }

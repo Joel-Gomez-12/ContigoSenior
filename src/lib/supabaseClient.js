@@ -112,6 +112,32 @@ export async function marcarAlertaAtendida(id) {
   if (error) throw new Error(error.message)
 }
 
+// ─── Editar / foto del círculo ────────────────────────────────────────────────
+
+export async function actualizarPersonaCirculo(id, { nombre, rol, email, avatar_url }) {
+  if (!supabase) return
+  const { error } = await supabase.rpc('actualizar_persona_circulo', {
+    p_id:         id,
+    p_nombre:     nombre,
+    p_rol:        rol || '',
+    p_email:      email || '',
+    p_avatar_url: avatar_url || null,
+  })
+  if (error) throw new Error(error.message)
+}
+
+export async function subirFotoPersona(mayorId, personaId, file) {
+  if (!supabase) return null
+  const ext  = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${mayorId}/${personaId}_${Date.now()}.${ext}`
+  const { error } = await supabase.storage
+    .from('avatars')
+    .upload(path, file, { upsert: false, contentType: file.type })
+  if (error) throw new Error(error.message)
+  const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+  return data.publicUrl
+}
+
 // ─── Datos del mayor ─────────────────────────────────────────────────────────
 
 export async function leerDatosMayor(mayorId) {
