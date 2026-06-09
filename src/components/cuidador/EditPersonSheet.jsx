@@ -22,7 +22,7 @@ function initials(nombre = '') {
 export default function EditPersonSheet({ persona, mayorId, onClose, onSave, onDelete }) {
   const isOpen = Boolean(persona)
 
-  const [form,       setForm]       = useState({ nombre: '', rol: '', email: '' })
+  const [form,       setForm]       = useState({ nombre: '', rol: '', email: '', telefono: '' })
   const [preview,    setPreview]    = useState(null)
   const [newFile,    setNewFile]    = useState(null)
   const [uploading,  setUploading]  = useState(false)
@@ -33,7 +33,7 @@ export default function EditPersonSheet({ persona, mayorId, onClose, onSave, onD
 
   useEffect(() => {
     if (persona) {
-      setForm({ nombre: persona.nombre || '', rol: persona.rol || '', email: persona.email || '' })
+      setForm({ nombre: persona.nombre || '', rol: persona.rol || '', email: persona.email || '', telefono: persona.telefono || '' })
       setPreview(persona.avatar_url || null)
       setNewFile(null)
       setConfirmDel(false)
@@ -62,12 +62,13 @@ export default function EditPersonSheet({ persona, mayorId, onClose, onSave, onD
         setUploading(false)
       }
       await actualizarPersonaCirculo(persona.id, {
-        nombre: form.nombre.trim(),
-        rol:    form.rol.trim(),
-        email:  form.email.trim(),
+        nombre:   form.nombre.trim(),
+        rol:      form.rol.trim(),
+        email:    form.email.trim(),
+        telefono: form.telefono.trim(),
         avatar_url,
       })
-      onSave({ ...persona, ...form, nombre: form.nombre.trim(), avatar_url })
+      onSave({ ...persona, ...form, nombre: form.nombre.trim(), telefono: form.telefono.trim(), avatar_url })
     } catch (err) {
       setWarning('Error al guardar. Inténtalo de nuevo.')
       setUploading(false)
@@ -177,6 +178,17 @@ export default function EditPersonSheet({ persona, mayorId, onClose, onSave, onD
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
                 placeholder="correo@ejemplo.com"
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-base text-ink placeholder:text-inkSoft/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-ink">Teléfono</label>
+              <input
+                type="tel"
+                value={form.telefono}
+                onChange={(e) => update('telefono', e.target.value)}
+                placeholder="+34 600 000 000"
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-base text-ink placeholder:text-inkSoft/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition"
               />
             </div>

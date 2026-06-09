@@ -118,12 +118,18 @@ export default function TabFamilia({ mayorId }) {
               <p className="font-serif text-2xl text-navy">{selected.nombre}</p>
               <p className="text-sm text-inkSoft">{selected.rol || '—'}</p>
             </div>
-            <button
-              onClick={() => setSelected(null)}
-              className="w-full bg-navy text-white py-4 rounded-2xl font-semibold text-lg"
-            >
-              Llamar a {selected.nombre}
-            </button>
+            {selected.telefono ? (
+              <a
+                href={`tel:${selected.telefono}`}
+                className="w-full bg-navy text-white py-4 rounded-2xl font-semibold text-lg text-center block active:opacity-75 transition"
+              >
+                📞 Llamar a {selected.nombre}
+              </a>
+            ) : (
+              <div className="w-full bg-gray-100 text-inkSoft py-4 rounded-2xl font-semibold text-lg text-center">
+                Sin número de teléfono
+              </div>
+            )}
             <button className="text-sm text-inkSoft" onClick={() => setSelected(null)}>
               Cancelar
             </button>

@@ -114,7 +114,7 @@ export async function marcarAlertaAtendida(id) {
 
 // ─── Editar / foto del círculo ────────────────────────────────────────────────
 
-export async function actualizarPersonaCirculo(id, { nombre, rol, email, avatar_url }) {
+export async function actualizarPersonaCirculo(id, { nombre, rol, email, avatar_url, telefono }) {
   if (!supabase) return
   const { error } = await supabase.rpc('actualizar_persona_circulo', {
     p_id:         id,
@@ -122,6 +122,7 @@ export async function actualizarPersonaCirculo(id, { nombre, rol, email, avatar_
     p_rol:        rol || '',
     p_email:      email || '',
     p_avatar_url: avatar_url || null,
+    p_telefono:   telefono || '',
   })
   if (error) throw new Error(error.message)
 }
