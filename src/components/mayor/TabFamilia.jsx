@@ -19,15 +19,17 @@ function avatarColor(nombre) {
 }
 
 function PersonCard({ person, onTap }) {
+  const color = avatarColor(person.nombre)
   return (
     <button
       onClick={() => onTap(person)}
       className="bg-creamCard rounded-2xl py-6 flex flex-col items-center gap-2 active:scale-95 transition-transform"
     >
-      <div className={`w-[68px] h-[68px] rounded-full ${avatarColor(person.nombre)} flex items-center justify-center shadow-md`}>
-        <span className="text-white text-2xl font-bold">
-          {person.nombre.charAt(0).toUpperCase()}
-        </span>
+      <div className={`w-[68px] h-[68px] rounded-full overflow-hidden shadow-md ${person.avatar_url ? '' : color} flex items-center justify-center`}>
+        {person.avatar_url
+          ? <img src={person.avatar_url} alt={person.nombre} className="w-full h-full object-cover" />
+          : <span className="text-white text-2xl font-bold">{person.nombre.charAt(0).toUpperCase()}</span>
+        }
       </div>
       <p className="font-semibold text-ink text-base">{person.nombre}</p>
       <p className="text-xs text-inkSoft">{person.rol || '—'}</p>
@@ -106,10 +108,11 @@ export default function TabFamilia({ mayorId }) {
             className="bg-creamCard w-full rounded-t-3xl p-8 flex flex-col items-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={`w-20 h-20 rounded-full ${avatarColor(selected.nombre)} flex items-center justify-center`}>
-              <span className="text-white text-3xl font-bold">
-                {selected.nombre.charAt(0).toUpperCase()}
-              </span>
+            <div className={`w-20 h-20 rounded-full overflow-hidden ${selected.avatar_url ? '' : avatarColor(selected.nombre)} flex items-center justify-center`}>
+              {selected.avatar_url
+                ? <img src={selected.avatar_url} alt={selected.nombre} className="w-full h-full object-cover" />
+                : <span className="text-white text-3xl font-bold">{selected.nombre.charAt(0).toUpperCase()}</span>
+              }
             </div>
             <div className="text-center">
               <p className="font-serif text-2xl text-navy">{selected.nombre}</p>
