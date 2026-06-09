@@ -5,6 +5,7 @@ import PortalAmigos  from './pages/PortalAmigos'
 import PanelCuidador from './pages/PanelCuidador'
 import LoginPage     from './pages/LoginPage'
 import SetupPage     from './pages/SetupPage'
+import InvitePage    from './pages/InvitePage'
 import AuthGuard     from './components/auth/AuthGuard'
 
 export default function App() {
@@ -14,6 +15,9 @@ export default function App() {
         <Routes>
           {/* App del mayor — sin auth (el dispositivo se configura con /setup) */}
           <Route path="/"               element={<AppMayor />} />
+
+          {/* Enlace de invitación inteligente — pregunta quién eres */}
+          <Route path="/invite"         element={<InvitePage />} />
 
           {/* Configuración del dispositivo del mayor */}
           <Route path="/setup"          element={<SetupPage />} />
